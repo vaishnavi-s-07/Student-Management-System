@@ -1,0 +1,432 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "hLKXKSpujL6O",
+        "outputId": "a8dab709-1f80-43e9-b34e-54e7a43fe055"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Student Management System Database Created Successfully!\n"
+          ]
+        }
+      ],
+      "source": [
+        "import sqlite3\n",
+        "\n",
+        "conn = sqlite3.connect(\"students.db\")\n",
+        "cursor = conn.cursor()\n",
+        "\n",
+        "cursor.execute(\"\"\"\n",
+        "CREATE TABLE IF NOT EXISTS students (\n",
+        "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n",
+        "        name TEXT NOT NULL,\n",
+        "            age INTEGER,\n",
+        "                department TEXT,\n",
+        "                    email TEXT\n",
+        "                    )\n",
+        "                    \"\"\")\n",
+        "\n",
+        "conn.commit()\n",
+        "\n",
+        "print(\"Student Management System Database Created Successfully!\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def add_student():\n",
+        "      name = input(\"Enter Student Name: \")\n",
+        "      age = int(input(\"Enter Age: \"))\n",
+        "      department = input(\"Enter Department: \")\n",
+        "      email = input(\"Enter Email: \")\n",
+        "\n",
+        "      cursor.execute(\"\"\"\n",
+        "                          INSERT INTO students (name, age, department, email)\n",
+        "                              VALUES (?, ?, ?, ?)\n",
+        "                                  \"\"\", (name, age, department, email))\n",
+        "\n",
+        "      conn.commit()\n",
+        "      print(\"Student Added Successfully!\")\n",
+        "\n",
+        "      add_student()"
+      ],
+      "metadata": {
+        "id": "W9cyZD5QjkK6"
+      },
+      "execution_count": 5,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def view_students():\n",
+        "      cursor.execute(\"SELECT * FROM students\")\n",
+        "      records = cursor.fetchall()\n",
+        "\n",
+        "      if records:\n",
+        "                      print(\"STUDENT DETAILS\")\n",
+        "                      for student in records:\n",
+        "                                          print(student)\n",
+        "                      else:\n",
+        "                                                      print(\"No Students Found!\")\n",
+        "\n",
+        "                                                      view_students()"
+      ],
+      "metadata": {
+        "id": "WZMAu5JxkR37"
+      },
+      "execution_count": 8,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def search_student():\n",
+        "      student_id = int(input(\"Enter Student ID: \"))\n",
+        "\n",
+        "      cursor.execute(\n",
+        "                  \"SELECT * FROM students WHERE id = ?\",\n",
+        "                          (student_id,)\n",
+        "                              )\n",
+        "\n",
+        "student = cursor.fetchone()\n",
+        "\n",
+        "if student:\n",
+        "                                              print(\"Student Found!\")\n",
+        "                                              print(student)\n",
+        "else:\n",
+        "                                                                  print(\"Student Not Found!\")\n",
+        "\n",
+        "                                                                  search_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "qwy0dCuRkxa6",
+        "outputId": "a5aeb9df-b7a4-476d-844a-a0e44239f106"
+      },
+      "execution_count": 9,
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Student Not Found!\n",
+            "Enter Student ID: 1\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def update_student():\n",
+        "      student_id = int(input(\"Enter Student ID: \"))\n",
+        "      new_email = input(\"Enter New Email: \")\n",
+        "\n",
+        "      cursor.execute(\"\"\"\n",
+        "                  UPDATE students\n",
+        "                      SET email = ?\n",
+        "                          WHERE id = ?\n",
+        "                              \"\"\", (new_email, student_id))\n",
+        "\n",
+        "conn.commit()\n",
+        "\n",
+        "if cursor.rowcount > 0:\n",
+        "  print(\"Student Details Updated Successfully!\")\n",
+        "else:\n",
+        "  print(\"Student Not Found!\")\n",
+        "\n",
+        "update_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "HtMn68r6lb8g",
+        "outputId": "3d28e28d-f5d4-4b60-8ef1-7de30724be46"
+      },
+      "execution_count": 12,
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Student Not Found!\n",
+            "Enter Student ID: 1\n",
+            "Enter New Email: newvaishnavi@gmail.com\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def delete_student():\n",
+        "      student_id = int(input(\"Enter Student ID: \"))\n",
+        "\n",
+        "      cursor.execute(\n",
+        "                  \"DELETE FROM students WHERE id = ?\",\n",
+        "                          (student_id,)\n",
+        "                              )\n",
+        "\n",
+        "conn.commit()\n",
+        "\n",
+        "if cursor.rowcount > 0:\n",
+        "   print(\"Student Deleted Successfully!\")\n",
+        "else:\n",
+        "  print(\"Student Not Found!\")\n",
+        "\n",
+        "delete_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "qmM4Swd-mtF8",
+        "outputId": "b7cd8ca1-671e-40b3-b462-3e75ed88c7c3"
+      },
+      "execution_count": 13,
+      "outputs": [
+        {
+          "name": "stdout",
+          "output_type": "stream",
+          "text": [
+            "Student Not Found!\n",
+            "Enter Student ID: 2\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import sqlite3\n",
+        "\n",
+        "conn = sqlite3.connect(\"students.db\")\n",
+        "cursor = conn.cursor()\n",
+        "\n",
+        "cursor.execute(\"\"\"\n",
+        "CREATE TABLE IF NOT EXISTS students (\n",
+        "id INTEGER PRIMARY KEY AUTOINCREMENT,\n",
+        "name TEXT NOT NULL,\n",
+        "age INTEGER,\n",
+        "department TEXT,\n",
+        "email TEXT\n",
+        ")\n",
+        "\"\"\")\n",
+        "conn.commit()\n",
+        "\n",
+        "add_student = lambda: (lambda n,a,d,e: (cursor.execute(\"INSERT INTO students (name,age,department,email) VALUES (?,?,?,?)\",(n,a,d,e)),conn.commit(),print(\"Student Added Successfully!\")))(input(\"Name: \"),int(input(\"Age: \")),input(\"Department: \"),input(\"Email: \"))\n",
+        "\n",
+        "view_students = lambda: (cursor.execute(\"SELECT * FROM students\"),print(cursor.fetchall()))\n",
+        "\n",
+        "search_student = lambda: (cursor.execute(\"SELECT * FROM students WHERE id=?\",(int(input(\"Student ID: \")),)),print(cursor.fetchone() or \"Student Not Found\"))\n",
+        "\n",
+        "update_student = lambda: (cursor.execute(\"UPDATE students SET email=? WHERE id=?\",(input(\"New Email: \"),int(input(\"Student ID: \")))),conn.commit(),print(\"Update Completed!\"))\n",
+        "\n",
+        "delete_student = lambda: (cursor.execute(\"DELETE FROM students WHERE id=?\",(int(input(\"Student ID: \")),)),conn.commit(),print(\"Delete Completed!\"))\n",
+        "\n",
+        "actions = {\"1\":add_student,\"2\":view_students,\"3\":search_student,\"4\":update_student,\"5\":delete_student}\n",
+        "\n",
+        "print(\"1. Add Student\")\n",
+        "print(\"2. View Students\")\n",
+        "print(\"3. Search Student\")\n",
+        "print(\"4. Update Student\")\n",
+        "print(\"5. Delete Student\")\n",
+        "print(\"6. Exit\")\n",
+        "\n",
+        "choice = input(\"Enter Choice: \")\n",
+        "\n",
+        "if choice == \"6\":\n",
+        "    print(\"Thank You!\")\n",
+        "else:\n",
+        "        actions.get(choice,lambda:print(\"Invalid Choice\"))()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "n_j6ZRPdtXDC",
+        "outputId": "6ff5fdad-0479-4a8b-9567-c5b128568839"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "1. Add Student\n",
+            "2. View Students\n",
+            "3. Search Student\n",
+            "4. Update Student\n",
+            "5. Delete Student\n",
+            "6. Exit\n",
+            "Enter Choice: 2\n",
+            "[(1, 'Vaishnavi ', 19, 'CSE', 'vaish8146@gmail.com')]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "search_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Nz4zrc4bvUm7",
+        "outputId": "1287f9a6-d52b-4f7d-e382-2ec1e696b4af"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Student ID: 1\n",
+            "(1, 'Vaishnavi ', 19, 'CSE', 'vaish8146@gmail.com')\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(<sqlite3.Cursor at 0x7964e7894740>, None)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 3
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "update_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "48YCsbpwvZ-o",
+        "outputId": "1b912433-0f9e-4df0-9984-efe3cf23f847"
+      },
+      "execution_count": 5,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "New Email: vaish8146@gmail.com\n",
+            "Student ID: 1\n",
+            "Update Completed!\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(<sqlite3.Cursor at 0x7964e7894740>, None, None)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 5
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "delete_student()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Qtu2Pe8av54Y",
+        "outputId": "015692e2-2462-4791-c076-6280dec2b60e"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Student ID: 1\n",
+            "Delete Completed!\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(<sqlite3.Cursor at 0x7964e7894740>, None, None)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 6
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "view_students()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "XnDBPGWvwH-X",
+        "outputId": "4a1f55f9-3c43-401a-acc7-cbb5098eedee"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "[]\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(<sqlite3.Cursor at 0x7964e7894740>, None)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ]
+    }
+  ]
+}
